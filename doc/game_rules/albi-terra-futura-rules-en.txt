@@ -1,0 +1,401 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+In Terra Futura, you cultivate your own territory and create a self-suf?icient economy. There are many paths to victory - but careful: not all of them are environmentally healthy.
+
+
+1
+
+Game Components
+
+Game Design: Petr Vojtech Illustra?ons: Jindrich Pavlásek Developement: Time Slug Studio Publisher: ALBI Ceská republika, a. s.
+We would like to thank the members of the Albi Board Game Club and friends who participated in the testing.
+
+
+Star?ng cards (5×)
+
+Level I cards (23×)
+
+Level II cards (24×)
+
+
+
+
+
+
+
+
+
+
+This game was produced with the ?nancial support of the European Union. Its contents are the sole responsibility of Na mysli, z.ú. and do not necessarily re?ect the views of the European Union.
+
+
+
+
+Scoring sheets (60×)
+
+
+
+
+Scoring cards (16×)
+
+
+
+
+Reference cards (5×)
+
+
+
+
+
+
+
+
+Yellow cubes (25×)
+
+
+Red cubes (25×)
+
+
+Goods tokens (20×)
+
+
+Construc?on tokens (20×)
+
+
+
+
+
+
+
+
+reen cubes (25×
+
+
+cubes (25×)
+
+Food tokens (20×)
+
+Money tokens (30×)
+
+
+2
+
+Basic Principles
+
+Territory: 3 × 3 cards
+
+You are building your own territory out of the cards in front of you. Each new card is added so it stays within the 3 × 3 grid. You may not place more than 3 cards in one row or column. The Starting card does not need to be in the middle.
+
+
+Resources
+
+
+There are 7 types of resources in the game:
+- 3 types of raw materials
+- 3 types of products
+- money
+represents any raw material pollu?on (not a raw material)
+
+You store your resources directly on the cards whose e?ects produced them. By contrast, when paying for e?ects, you can take resources from any of your cards.
+
+
+Column and Row Activation
+
+Each ?me you add a card, you also ac?vate the e?ects of all cards in the column and row to which the new card is added. The added card is ac?vated only once. Your last card will activate the e?ects of a total of
+5 cards. When a card is ac?vated, execute the e?ect shown on the card.
+
+
+Pollution
+If you get a black cube, which represents pollu?on, you must place it on one of your cards. Some cards can absorb pollu?on - these have a pollu?on space in the upper right corner. If you place the pollu?on cube on this space, it will have no e?ect on the func?on of the card. (But you will still lose 1 VP for this
+card at the end of the game, see Scoring below.)	Pollution space
+If you place the pollu?on cube on a card without a pollu?on space or with this space already occupied, you must place the pollu?on cube in the centre of the card. This card is now considered inac?ve; its e?ect cannot be used when the cards are ac?vated and resources cannot be taken from there as payment. (Resources are lost in that regard for ?nal scoring as well.)
+< Inactive card	3
+
+Game Setup
+
+
+
+
+
+
+
+
+
+
+1. Each player is given a Star?ng card, which they place in front of them. At the end of the game, each player will have a grid of 9 cards (3 rows and 3 columns). The posi?on of the Star?ng card does not need to be
+speci?ed yet. You will determine it as you add more cards.
+Deal the Starting cards randomly. The player with the	symbol starts the
+game.
+
+
+
+
+
+
+
+
+
+
+2. Each player receives two random Scoring cards. Do not show them to the others.
+You will use these cards at the end of the game for the Final Activation to gain more victory points.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3. Prepare a Card Display in the middle of the game area: Shu?e the Level I and Lev- el II card decks separately. Lay out 4 cards from each deck face-up in a row next to them. You will add new cards to the Display each round. Leave some space for a
+discard pile in each row.
+
+
+4. Put the boxes with coloured cubes and resources within reach of all players. Deal each player a Reference card.
+
+
+4
+
+Playing the Game
+
+Players take turns in a clockwise manner. On your turn, follow these steps:
+1. You may choose to discard the last card in 1 row. Discard the card farthest from the draw deck 1 to
+the discard pile, slide cards in the row to the right 2 , and add a new card 3 .
+2	1
+If deck "I" or "II" runs out, shu?e the respective discard pile and create a new deck.
+6	4
+3	5
+2. Choose any of the face-up cards in the Display, or the top card from deck "I" or "II" 4 .
+
+
+3. Slide the cards further from the draw deck 5 , and add a new card to ?ll the empty space 6 .
+
+4. Place the selected card in your territory (not exceeding the
+3 × 3 card grid) 7 .	8
+5. Ac?vate the column and row in which the new card was placed. This means resolving the ac?va?on e?ects of the respec?ve cards 8 . The card that is being placed is ac?vated only once
+here. Ac?vate the cards in any order. Place the gained resources
+on the cards with the e?ect that produced them. Place the new-	8	8
+ly created pollu?on on any of your cards (not on inac?ve ones).
+You do not have to ac?vate the card and can skip the e?ect. Sev-	8
+eral cards o?er two ac?va?on op?ons separated by a horizontal
+
+line. In this case, choose one OR the other. Then it's the next player's turn.
+
+Example: Adding a selected card activates the cards in row 2 and column 3. The player ?rst activates the cards producing	to gain the resources needed to activate the e?ect of the factory in the middle. Therefore, they pay the obtained 2	and get 1	. Now the Starting card needs to be activated - the player decides to take the money that will be used next time.
+5
+
+Card Effects
+
+
+When ac?va?ng a card, you can choose to execute its e?ect or not. The e?ects shown at the top of the card represent gain 1 of resources. The e?ects on the bo?om represent exchange 2 and allow you to change and process resources.
+Gain of a speci?c raw material.	Gain of any raw material OR a money token.
+Exchange: Pay the number of resources shown on the le? and get the reward on the right (behind the arrow).
+Exchange and pollu?on: The black cube next to the reward means you
+have to add a pollu?on cube to any of your cards (not inac?ve ones).
+
+A horizontal line always means a choice between several op?ons. When you ac?vate, you choose one of the e?ects.
+
+
+1
+2
+
+
+Gain	Exchange
+
+Return the paid resources to the respective
+
+You always exchange only the exact speci?ed number and only exchange resources once during one activation.
+
+
+
+Pollu?on transfer: You can move up to 4 pollu?on cubes from any of your cards to this card. 3 cubes are placed in the pollu?on spaces, the last one deac?vates this card.
+
+
+Assistance: Copy the bo?om e?ect on any card owned by another player. Pay the price for the e?ect according to the usual rules and also add pollu?on, if required. The other player will receive 1 of the
+resources you paid of their choice as a reward. When copying the e?ect of the Pollution transfer, you can move only 1	to the Starting card to block it. The other player can remove 1	pollution from any card as a reward.
+
+
+
+
+
+
+
+Player 1
+
+
+
+
+
+
+
+Player 2
+
+Example: Player 1 decides to use Assistance when activat- ing the Starting card. They copy the card shown in the territory of player 2. They pay
+1  and 2 . Player 2 decides to keep 1 from the payment and pl c it  the
+card. The return d
+
+
+Star?ng card: The Star?ng card shows 2 di?erent e?ects, but you always choose only one of them. When it is ac?vated, you either get any raw material / a money token, or use the Assistance e?ect.
+The Star?ng card does not have to be in the middle of your territory.
+
+6
+
+End of Game
+Once the last player places the 9th card, resolves the e?ects of the cards and ends their turn, the game enters its ?nal phase. All players now execute the Final Ac?va?on and then count their points.
+At the beginning of the game, all players received 2 Scoring cards. These give you 2 op?ons for the Final Ac?va?on of the territory and 2 op?ons for addi?onal scoring of the resources at the end of the game. It is possible to select any combina?on (activation and scoring from one card 1 , or activation from one card and scoring from the other 2 ).
+Final Activation
+
+
+
+
+1
+2
+
+
+2	1
+Example of Scoring cards
+
+Based on the selected pa?ern 3 , ac?vate cards in your territory 4 . There are	3
+always four ac?va?ons matching the pa?ern (white spaces). You cannot turn or	4	4
+adjust this pa?ern in any way. You may choose to skip the e?ect.
+Scoring
+
+Use the Scoring sheet to record all player points. At ?rst, each player chooses a set of resources 5 from one of their Scoring cards. If they have the depict- ed resources, they win the given number of points (Ignore the resources on
+inactive cards, see pollution.). If a player has enough resources, they can receive points for the set mul?ple ?mes. Resources are not used up by scoring.
+
+
+
+5
+4	4
+Example of Final Activation
+
+
+
+Next, record the number of points each player has won for the resources on their cards (not inac?ve cards). You can ?nd the value of each resource on the Reference card.
+Money has no value. For each card with at least 1	pollu?on cube, the player deducts 1 victory point. The player with the highest number of victory points wins. In the event of a draw, the player with a lower number of pollu?on cubes overall wins.
+
+
+
+
+
+
+-1 VP
+
+
+
+
+
+
+-1 VP
+
+
+
+
+
+
+-1 VP
+
+Example of pollution
+
+Scoring example:	The player has completed the depict-
+ed set of resources twice, because
+
+= 20 VP
+
+= 12 VP
+= 1 VP
+= 2 VP
+
+
+= -1 VP
+
+they own 4  and 2 . As a result, they get an additional 10 points.
+
+
+= 10 VP	Total VP: 44
+7
+
+Afterword: The Game and Reality
+
+
+In the Terra Futura game, long-distance trade is represented by money tokens. However, did you know that paying with money also contributes
+to the pollu?on of the planet? The current global economic system is based on the principles of growth and pro?t max- imisa?on. As a result, the pressure for greater produc?on is constantly increasing. This system does not respect planetary limits, has a nega?ve impact on the environment, increases inequali?es in society, and is therefore unsustainable in the long run. It carries a huge burden in the form of pollu?on, emissions, biodiversity loss, and exploita?on of the most vulnerable people on the planet, who work in substandard condi?ons and o?en do not receive a decent wage for their work.
+
+volume of mined minerals to a minimum and use them more economically. This
+can be achieved, among other things, through recycling and the increased use of secondary raw materials.
+Some cards in Terra Futura do not produce pollu?on - they represent a technology based on the principles of sustainable management and clean energy. The ?mely and fair trans- forma?on of energy is extremely important, as it is the key
+to aver?ng the catastrophic e?ects of climate change and increasing inequality. Renewable energy sources include, for example, the use of energy from water, wind, solar radia?on, biomass and biogas, environmental energy used by heat pumps, and geothermal energy.
+
+Global transport is not only inextricably linked to the func?oning of the global economy, but also to the well-being of society. However, in its current form, it is also one of the main sources of envi-
+ronmental burden, contributes to climate change, and has a nega?ve impact on human health.
+Pollu?on is caused by a variety of ways in both Terra Futura and in reality. The scale of the environmental costs of pro- ducing goods for our daily consump?on o?en remains hid- den. Industry produces a lot of wastewater or cooling water full of toxic substances and is thus the main pollutant of both watercourses and the air. Industrial produc?on in agriculture contaminates and degrades soil and water resources with
+large amounts of pes?cides, ammonia and other fer?liz- ers. One of the solu?ons for reducing the burden on the environment is to reduce the
+
+
+
+
+
+The "pollu?on absorp?on" e?ects of some of the cards in Terra Futura can symbolize re- sponsible waste management. Unfortunate- ly, in reality, a large amount of waste ends up in land?lls, although almost 3/4 of it could be recycled and reused if properly sorted.
+We live on a planet with limited resources, and we should try to make use of materi- als as e?ciently as possible. One feasible solu?on is the so-called circular economy, which is inspired by natural, perfectly close
+cycles without waste and is applicable in o r economic system.
+
+
+
+
+
+
+More info:
+
+
+
+
+
+climategame.eu
+
+
+8

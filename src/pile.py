@@ -58,10 +58,10 @@ class Pile:
     def _refill_at_index(self, index: int) -> None:
         # Remove card at index
         self._visible_cards.pop(index)
-        # Shift cards from index to end one position left
-        # Then add new card at the end
-        if len(self._hidden_cards) > 0:
-            self._visible_cards.append(self._draw_hidden())
+        # Add new card at the beginning (index 0 = newest)
+        # Try to draw if we have hidden cards OR discard pile (which will be reshuffled)
+        if len(self._hidden_cards) > 0 or len(self._discard) > 0:
+            self._visible_cards.insert(0, self._draw_hidden())
 
     def _draw_hidden(self) -> Card:
         if len(self._hidden_cards) == 0:

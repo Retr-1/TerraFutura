@@ -36,6 +36,9 @@ class Game(TerraFuturaInterface):
     _activation_patterns: dict[int, list[ActivationPattern]]
     _scoring_cards: dict[int, list[ScoringMethod]]
     _starting_player: int
+    _players_selected_pattern: set[int]
+    _players_selected_scoring: set[int]
+    _selected_scoring_methods: dict[int, ScoringMethod]
 
     def __init__(
         self,
@@ -56,6 +59,9 @@ class Game(TerraFuturaInterface):
         self._activation_patterns = {}
         self._scoring_cards = {}
         self._starting_player = starting_player
+        self._players_selected_pattern = set()
+        self._players_selected_scoring = set()
+        self._selected_scoring_methods = {}
 
     def discard_last_card_from_deck(self, player_id: int, level: str) -> bool:
         if not self._validate_player_turn(player_id):
@@ -143,6 +149,14 @@ class Game(TerraFuturaInterface):
         self._turn_number += 1
         return True
 
+    def register_activation_patterns(self, player_id: int, patterns: list[ActivationPattern]) -> None:
+        """Register activation patterns for a player (for testing/initialization)"""
+        self._activation_patterns[player_id] = patterns
+
+    def register_scoring_cards(self, player_id: int, scoring_cards: list[ScoringMethod]) -> None:
+        """Register scoring cards for a player (for testing/initialization)"""
+        self._scoring_cards[player_id] = scoring_cards
+
     def set_activation_pattern(self, player_id: int, pattern_index: int) -> bool:
         if self._state != GameState.SELECT_ACTIVATION_PATTERN:
             return False
@@ -150,13 +164,49 @@ class Game(TerraFuturaInterface):
             return False
         if pattern_index >= len(self._activation_patterns[player_id]):
             return False
+        if player_id in self._players_selected_pattern:
+            return False  # Already selected
 
         pattern = self._activation_patterns[player_id][pattern_index]
         pattern.select()
+        self._players_selected_pattern.add(player_id)
 
-        # After all players select patterns, move to scoring
-        self._state = GameState.SELECT_SCORING_METHOD
+        # Apply pattern activation immediately
+        grid = self._grids[player_id]
+        # For now, use a default anchor - pattern defines relative positions
+        # In a full implementation, player would choose anchor position
+        # Using (1,1) as default center anchor
+        positions = grid.get_pattern_positions(GridPosition(1, 1))
+
+        # Activate cards at these positions
+        def simple_executor(card: Any) -> tuple[list[Resource], int]:
+            # Placeholder - would use card's effect
+            return ([], 0)
+
+        process_action = ProcessAction(grid, simple_executor)
+        for pos in positions:
+            process_action.activate_position(pos)
+
+        # Check if all players have selected patterns
+        if len(self._players_selected_pattern) == self._num_players:
+            self._state = GameState.SELECT_SCORING_METHOD
+            self._current_player = self._starting_player  # Reset to starting player
+
         return True
+
+    def select_reward(self, player_id: int, resource: str) -> bool:
+        """
+        Stub for assistance mechanic (not implemented in simplified version).
+        Will be used when ProcessActionAssistance is implemented.
+        """
+        if self._state != GameState.SELECT_REWARD:
+            return False
+        if self._pending_reward is None:
+            return False
+
+        # This would integrate with SelectReward class
+        # For now, just return False as assistance is not implemented
+        return False
 
     def set_scoring(self, player_id: int, scoring_index: int) -> bool:
         if self._state != GameState.SELECT_SCORING_METHOD:
@@ -165,20 +215,28 @@ class Game(TerraFuturaInterface):
             return False
         if scoring_index >= len(self._scoring_cards[player_id]):
             return False
+        if player_id in self._players_selected_scoring:
+            return False  # Already selected
 
-        # Once scoring selected, can calculate final scores
-        # For now, just transition to finish
-        self._state = GameState.FINISH
+        # Store the selected scoring method for this player
+        scoring_method = self._scoring_cards[player_id][scoring_index]
+        self._selected_scoring_methods[player_id] = scoring_method
+        self._players_selected_scoring.add(player_id)
+
+        # Check if all players have selected scoring
+        if len(self._players_selected_scoring) == self._num_players:
+            self._state = GameState.FINISH
+
         return True
 
     def get_score(self, player_id: int) -> int:
         if self._state != GameState.FINISH:
             return 0
-        if player_id not in self._scoring_cards or len(self._scoring_cards[player_id]) == 0:
+        if player_id not in self._selected_scoring_methods:
             return 0
 
-        # Use first scoring method (would be selected one)
-        return self._scoring_cards[player_id][0].calculate_score()
+        # Use the selected scoring method for this player
+        return self._selected_scoring_methods[player_id].calculate_score()
 
     def get_current_player(self) -> int:
         return self._current_player

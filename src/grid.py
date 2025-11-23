@@ -41,6 +41,28 @@ class Grid:
     def set_activation_pattern(self, pattern: list[tuple[int, int]]) -> None:
         self._activation_pattern = pattern.copy()
 
+    def get_pattern_positions(self, anchor: GridPosition) -> list[GridPosition]:
+        """
+        Apply stored activation pattern relative to anchor position.
+        Returns list of valid positions that exist and can be activated.
+        """
+        if self._activation_pattern is None:
+            return []
+
+        positions: list[GridPosition] = []
+        for (dx, dy) in self._activation_pattern:
+            x = anchor.x + dx
+            y = anchor.y + dy
+
+            # Check if position is within grid bounds
+            if 0 <= x <= 2 and 0 <= y <= 2:
+                pos = GridPosition(x, y)
+                # Only include if position has a card
+                if pos in self._cards:
+                    positions.append(pos)
+
+        return positions
+
     def end_turn(self) -> bool:
         return len(self._cards) == 9
 

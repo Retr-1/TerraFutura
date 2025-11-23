@@ -30,6 +30,10 @@ class TerraFuturaInterface(ABC):
         pass
 
     @abstractmethod
+    def select_reward(self, player_id: int, resource: str) -> bool:
+        pass
+
+    @abstractmethod
     def set_scoring(self, player_id: int, scoring_index: int) -> bool:
         pass
 

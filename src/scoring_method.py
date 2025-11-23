@@ -1,17 +1,17 @@
 from __future__ import annotations
 import json
-from typing import Any
+from typing import Any, Optional
 from src.simple_types import Resource, GridPosition
 from src.grid import Grid
 
 
 class ScoringMethod:
     _grid: Grid
-    _resource_set: list[Resource]
+    _resource_set: Optional[list[Resource]]
 
-    def __init__(self, grid: Grid, resource_set: list[Resource]) -> None:
+    def __init__(self, grid: Grid, resource_set: Optional[list[Resource]]) -> None:
         self._grid = grid
-        self._resource_set = resource_set.copy()
+        self._resource_set = resource_set.copy() if resource_set is not None else None
 
     def calculate_score(self) -> int:
         total_score = 0
@@ -28,7 +28,7 @@ class ScoringMethod:
         return total_score
 
     def _calculate_set_score(self) -> int:
-        if len(self._resource_set) == 0:
+        if self._resource_set is None or len(self._resource_set) == 0:
             return 0
 
         # Gather all resources from active cards
@@ -109,7 +109,7 @@ class ScoringMethod:
 
     def state(self) -> str:
         state: Any = {
-            "resource_set": [r.name for r in self._resource_set],
+            "resource_set": [r.name for r in self._resource_set] if self._resource_set else None,
             "calculated_score": self.calculate_score()
         }
         return json.dumps(state)

@@ -2,6 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Recent Updates (2025-11-23)
+
+**Testing Framework:** Migrated from unittest to **pytest** (all 154 tests now use pytest)
+**Bug Fixes:** Fixed pile.py index convention (index 0 = newest card, 3 = oldest)
+**New Features:** Implemented end-game state transitions (SelectActivationPattern → SelectScoringMethod → Finish)
+**Coverage:** 92% code coverage, 154 tests passing
+
+**See:** `doc/coversations/2025-11-23-session-summary.md` for complete session details.
+
 ## Project Overview
 
 Python implementation of Terra Futura board game for Principles of Software Design course at FMFI UK. The project follows a collaborative development model where team members implement shared components (blue/white classes) via PRs, and individual components (red classes) independently.
@@ -31,9 +40,10 @@ make setup    # Creates venv and installs dependencies
 make dev           # Full dev workflow: clean + typecheck + test
 make check         # Type check + run tests
 make typecheck     # Run mypy strict on src/ and test/
-make test          # Run all tests
+make test          # Run all tests (pytest with color)
 make test-unit     # Run only unit tests
 make test-integration  # Run only integration tests
+make test-cov      # Run tests with coverage report
 ```
 
 ### Code Quality
@@ -48,6 +58,12 @@ make clean     # Remove cache files
 make check_and_test    # Alias for 'make check'
 ```
 
+### Help
+```bash
+make help      # Show all available commands (default target)
+make           # Same as 'make help'
+```
+
 ## Architecture
 
 ### Core Design Pattern
@@ -57,7 +73,9 @@ The codebase uses interface-based design with the following key patterns:
 2. **Interface Segregation**: Interfaces like `InterfaceActivateGrid` separate concerns between components
 3. **Composite Pattern**: Effect system uses composite pattern for card activation logic
 4. **State Machine**: Game class implements a state machine managing turn transitions:
-   - TakeCardNoCardDiscarded → TakeCardCardDiscarded → ActivateCard → SelectReward → etc.
+   - Core: TakeCardNoCardDiscarded → TakeCardCardDiscarded → ActivateCard → (next player)
+   - End-game: ActivateCard → SelectActivationPattern → SelectScoringMethod → Finish
+   - Assistance (not implemented): ActivateCard → SelectReward → ActivateCard
 
 ### Key Components
 
@@ -83,18 +101,30 @@ The codebase uses interface-based design with the following key patterns:
 
 ### Testing Philosophy
 
+**Test Framework**: Uses **pytest** (migrated from unittest on 2025-11-23)
+- Simpler assertions: `assert x == y` instead of `self.assertEqual(x, y)`
+- Colorized output with green PASSED / red FAILED markers
+- Setup method: `setup_method(self)` runs before each test (ensures test isolation)
+- Coverage reporting: `make test-cov` shows line-by-line coverage
+
 **Unit Tests**:
 - Most classes have solitary unit tests using test doubles/fakes
-- `SelectReward` tests MUST be solitary
+- `SelectReward` tests MUST be solitary (no dependencies)
 - Game class is NOT unit tested (covered by integration tests)
 - Test pattern: Create fake implementations of interfaces (see `ActivateGridFake` in test_activaton_pattern.py)
+- Total: 147 unit tests
 
 **Integration Tests**:
 - Located in test/test_integration/
 - Used for end-to-end scenario validation
+- `test_complete_game_to_finish_state` tests full game flow including end-game transitions
+- Total: 7 integration tests
 
 **Controlling Randomness**:
-- Pile class and similar components must expose constructor parameters to control randomness for deterministic testing
+- Pile class and similar components must expose constructor parameters to control randomness
+- Use `random_seed` parameter: `Pile(visible, hidden, random_seed=42)`
+- Same seed → deterministic behavior (for testing)
+- Different seeds → different shuffle results (verified in tests)
 
 ## Code Standards
 
@@ -241,3 +271,63 @@ In Pile visible cards: index 0 = newest, index 3 = oldest (farthest from deck).
 
 **Grid Coordinates**:
 GridPosition(x, y) where both x and y are in range [0, 2] for 3×3 grid.
+
+## Implementation Status (as of 2025-11-23)
+
+### ✅ Fully Implemented:
+
+**Core Gameplay:**
+- Card placement and movement (MoveCard)
+- Cross-pattern activation (ProcessAction)
+- Resource management (7 types)
+- Pollution mechanics (space and center)
+- Player rotation and turn management
+- Grid validation (3×3 constraints)
+
+**End-Game Flow:**
+- SelectActivationPattern state and transitions
+- Pattern application logic (Grid.get_pattern_positions)
+- Multi-player coordination (all players must complete phases)
+- SelectScoringMethod state and transitions
+- Finish state
+- Final score calculation using selected methods
+
+**Testing:**
+- 154 tests (147 unit + 7 integration)
+- pytest framework with colorized output
+- 92% code coverage
+- Complete game flow tested end-to-end
+
+### ⚠️ Partially Implemented:
+
+**Effect System:**
+- ✅ Effect classes exist (TransformationFixed, ArbitraryBasic, EffectOr)
+- ✅ Cards reference effects
+- ❌ ProcessAction uses placeholder lambda, not real effects
+- **Impact:** Effects don't actually execute during activation
+
+**Activation Pattern:**
+- ✅ Pattern selection works
+- ✅ Pattern application logic implemented
+- ⚠️ Uses fixed anchor GridPosition(1,1)
+- **Future:** Player should choose anchor position
+
+### ❌ Not Implemented (Intentional - Simplified Version):
+
+**Assistance Mechanic:**
+- ProcessActionAssistance class (doesn't exist)
+- EffectAssistance class (doesn't exist)
+- SelectReward integration with Game (orphan class)
+- Assistance in Starting card
+- ActivateCard → SelectReward → ActivateCard transitions
+
+**Note:** SelectReward class EXISTS with 12 solitary unit tests, but is not integrated.
+
+**Reason:** Per UML comment: "Simplified rules, no Assistance card"
+
+### 🔮 Future Implementation Needs:
+
+1. Real card data from game rules (currently placeholders)
+2. Effect execution in ProcessAction (replace lambda)
+3. Player-selectable pattern anchor
+4. Assistance mechanic (if required)

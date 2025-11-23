@@ -1,12 +1,15 @@
-import pytest
 import json
 from typing import Any
+
+import pytest
+
 from src.pile import Pile
 from src.card import Card
 from src.simple_types import Resource
 
 
 class TestPile:
+    # pylint: disable=attribute-defined-outside-init
     def setup_method(self) -> None:
         # Create distinctive cards for testing
         self.visible = [Card() for _ in range(4)]

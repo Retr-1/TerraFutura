@@ -1,11 +1,10 @@
 from __future__ import annotations
 import json
 from typing import Any, TYPE_CHECKING
+from src.simple_types import Resource
 
 if TYPE_CHECKING:
     from src.effect import Effect
-
-from src.simple_types import Resource
 
 
 class Card:
@@ -71,12 +70,22 @@ class Card:
         assert self.can_push_pollution_to_center()
         self._pollution_in_center = True
 
-    def check_lower(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_lower(
+        self,
+        inputs: list[Resource],
+        outputs: list[Resource],
+        pollution_int: int
+    ) -> bool:
         if self._lower_effect is None:
             return False
         return self._lower_effect.check_input(inputs, outputs, pollution_int)
 
-    def check_upper(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_upper(
+        self,
+        inputs: list[Resource],
+        outputs: list[Resource],
+        pollution_int: int
+    ) -> bool:
         if self._upper_effect is None:
             return False
         return self._upper_effect.check_input(inputs, outputs, pollution_int)

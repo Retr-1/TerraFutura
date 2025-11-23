@@ -11,7 +11,12 @@ class Pile:
     _discard: list[Card]
     _random: random.Random
 
-    def __init__(self, visible_cards: list[Card], hidden_cards: list[Card], random_seed: Optional[int] = None) -> None:
+    def __init__(
+        self,
+        visible_cards: list[Card],
+        hidden_cards: list[Card],
+        random_seed: Optional[int] = None
+    ) -> None:
         assert len(visible_cards) == 4
         self._visible_cards = visible_cards.copy()
         self._hidden_cards = hidden_cards.copy()

@@ -8,6 +8,7 @@ from src.simple_types import GridPosition, Resource
 
 
 class TestMoveCard:
+    # pylint: disable=attribute-defined-outside-init
     def setup_method(self) -> None:
         self.visible_cards = [Card() for _ in range(4)]
         for i, card in enumerate(self.visible_cards):
@@ -128,12 +129,11 @@ class TestMoveCard:
         grid.set_card(GridPosition(0, 0), Card())
         grid.set_card(GridPosition(1, 0), Card())
         grid.set_card(GridPosition(2, 0), Card())
-        move_card = MoveCard(pile, grid)
+        MoveCard(pile, grid)
 
         # Try to add to row 0 - should fail due to row constraint
         # But wait - we can't add to row 0 anymore because all positions are filled
         # Let's test column constraint instead
-        pass
 
     def test_move_respects_column_limit(self) -> None:
         pile = Pile(self.visible_cards, self.hidden_cards, random_seed=42)
@@ -142,7 +142,7 @@ class TestMoveCard:
         grid.set_card(GridPosition(0, 0), Card())
         grid.set_card(GridPosition(0, 1), Card())
         grid.set_card(GridPosition(0, 2), Card())
-        move_card = MoveCard(pile, grid)
+        MoveCard(pile, grid)
 
         # Try to add another card in column 0 - should fail
         # But all positions in column 0 are filled, so this is automatically prevented

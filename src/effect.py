@@ -6,7 +6,8 @@ from src.simple_types import Resource
 
 
 class Effect:
-    def check_input(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_input(self, inputs: list[Resource], outputs: list[Resource],
+                    pollution_int: int) -> bool:
         raise NotImplementedError
 
     def has_assistance(self) -> bool:
@@ -21,12 +22,22 @@ class TransformationFixed(Effect):
     _to: list[Resource]
     _pollution: int
 
-    def __init__(self, from_resources: list[Resource], to_resources: list[Resource], pollution: int = 0) -> None:
+    def __init__(
+        self,
+        from_resources: list[Resource],
+        to_resources: list[Resource],
+        pollution: int = 0
+    ) -> None:
         self._from = from_resources.copy()
         self._to = to_resources.copy()
         self._pollution = pollution
 
-    def check_input(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_input(
+        self,
+        inputs: list[Resource],
+        outputs: list[Resource],
+        pollution_int: int
+    ) -> bool:
         # Check if inputs match what's required
         if Counter(inputs) != Counter(self._from):
             return False
@@ -55,7 +66,12 @@ class ArbitraryBasic(Effect):
     def __init__(self) -> None:
         pass
 
-    def check_input(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_input(
+        self,
+        inputs: list[Resource],
+        outputs: list[Resource],
+        pollution_int: int
+    ) -> bool:
         # No inputs required
         if len(inputs) != 0:
             return False
@@ -87,11 +103,19 @@ class EffectOr(Effect):
     _upper_effect: Effect
     _lower_effect: Effect
 
-    def __init__(self, upper_effect: Effect, lower_effect: Effect) -> None:
+    def __init__(
+        self, upper_effect: Effect,
+        lower_effect: Effect
+    ) -> None:
         self._upper_effect = upper_effect
         self._lower_effect = lower_effect
 
-    def check_input(self, inputs: list[Resource], outputs: list[Resource], pollution_int: int) -> bool:
+    def check_input(
+        self,
+        inputs: list[Resource],
+        outputs: list[Resource],
+        pollution_int: int
+    ) -> bool:
         # Can use either upper or lower effect
         return (self._upper_effect.check_input(inputs, outputs, pollution_int) or
                 self._lower_effect.check_input(inputs, outputs, pollution_int))

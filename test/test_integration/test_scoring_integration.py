@@ -31,7 +31,7 @@ class TestScoringIntegration:
                 card.add_resource(Resource.GOODS, 3)
             elif i == 3:
                 card.add_resource(Resource.FOOD, 2)
-                card._has_pollution_space = True
+                card._has_pollution_space = True  # pylint: disable=protected-access
                 card.push_pollution_to_space()  # Active but penalized
 
         pile_i = Pile(visible_i, hidden_i, random_seed=99)

@@ -1,8 +1,10 @@
-from src.game import Game
+from src.game import Game, GameState
 from src.pile import Pile
 from src.card import Card
 from src.game_observer import GameObserver
 from src.simple_types import GridPosition, CardSource, Resource
+from src.activation_pattern import ActivationPattern
+from src.scoring_method import ScoringMethod
 
 
 class TestGameFlowIntegration:
@@ -28,8 +30,8 @@ class TestGameFlowIntegration:
         observer = GameObserver()
         messages: dict[int, list[str]] = {0: [], 1: []}
 
-        observer.register_observer(0, lambda msg: messages[0].append(msg))
-        observer.register_observer(1, lambda msg: messages[1].append(msg))
+        observer.register_observer(0, messages[0].append)
+        observer.register_observer(1, messages[1].append)
 
         game = Game(2, pile_i, pile_ii, observer, starting_player=0)
 
@@ -135,14 +137,11 @@ class TestGameFlowIntegration:
         assert result
 
     def test_complete_game_to_finish_state(self) -> None:
+        # pylint: disable=too-many-locals
         """
         Integration test: Complete game from start to Finish state.
         Tests all end-game state transitions including pattern and scoring selection.
         """
-        from src.activation_pattern import ActivationPattern
-        from src.scoring_method import ScoringMethod
-        from src.game import GameState
-
         # Setup: 2 players
         visible_i = [Card() for _ in range(4)]
         hidden_i = [Card() for _ in range(20)]
@@ -157,6 +156,7 @@ class TestGameFlowIntegration:
 
         # Setup activation patterns and scoring for both players
         for player_id in [0, 1]:
+            # pylint: disable=protected-access
             grid = game._grids[player_id]
             patterns = [
                 ActivationPattern(grid, [(0, 0), (1, 0), (0, 1), (1, 1)]),
@@ -166,7 +166,7 @@ class TestGameFlowIntegration:
 
             scoring_cards = [
                 ScoringMethod(grid, [
-                             Resource.YELLOW, Resource.RED, Resource.GOODS]),
+                    Resource.YELLOW, Resource.RED, Resource.GOODS]),
                 ScoringMethod(grid, None)  # No set, just individual values
             ]
             game.register_scoring_cards(player_id, scoring_cards)
@@ -206,12 +206,14 @@ class TestGameFlowIntegration:
         assert game.get_state() == GameState.SELECT_ACTIVATION_PATTERN
 
         # Both players select activation patterns
-        result = game.set_activation_pattern(0, 0)  # Player 0 selects first pattern
+        result = game.set_activation_pattern(
+            0, 0)  # Player 0 selects first pattern
         assert result
         # Still in SELECT_ACTIVATION_PATTERN (waiting for player 1)
         assert game.get_state() == GameState.SELECT_ACTIVATION_PATTERN
 
-        result = game.set_activation_pattern(1, 1)  # Player 1 selects second pattern
+        result = game.set_activation_pattern(
+            1, 1)  # Player 1 selects second pattern
         assert result
         # Now should transition to SELECT_SCORING_METHOD
         assert game.get_state() == GameState.SELECT_SCORING_METHOD

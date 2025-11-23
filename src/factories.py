@@ -64,13 +64,13 @@ class CardFactory:
     def create_level_i_card(card_id: int) -> Card:
         """Create a Level I card by ID (placeholder - would load from data)."""
         # For now, create simple cards
-        card = Card(has_pollution_space=(card_id % 2 == 0))
+        card = Card(has_pollution_space=card_id % 2 == 0)
         return card
 
     @staticmethod
     def create_level_ii_card(card_id: int) -> Card:
         """Create a Level II card by ID (placeholder - would load from data)."""
-        card = Card(has_pollution_space=(card_id % 3 == 0))
+        card = Card(has_pollution_space=card_id % 3 == 0)
         return card
 
 
@@ -97,10 +97,10 @@ class EffectFactory:
             pollution = data.get("pollution", 0)
             return TransformationFixed(from_resources, to_resources, pollution)
 
-        elif effect_type == "ArbitraryBasic":
+        if effect_type == "ArbitraryBasic":
             return ArbitraryBasic()
 
-        elif effect_type == "EffectOr":
+        if effect_type == "EffectOr":
             upper_data: dict[str, Any] = data.get("upper", {})
             lower_data: dict[str, Any] = data.get("lower", {})
             upper = EffectFactory.create_effect_from_dict(upper_data)
@@ -121,7 +121,11 @@ class PileFactory:
         return Pile(visible_cards, hidden_cards, random_seed)
 
     @staticmethod
-    def create_level_i_pile(num_visible: int = 4, num_hidden: int = 23, random_seed: int | None = None) -> Pile:
+    def create_level_i_pile(
+        num_visible: int = 4,
+        num_hidden: int = 23,
+        random_seed: int | None = None
+    ) -> Pile:
         """Create Level I pile with specified number of cards."""
         visible = [CardFactory.create_level_i_card(
             i) for i in range(num_visible)]
@@ -130,7 +134,11 @@ class PileFactory:
         return Pile(visible, hidden, random_seed)
 
     @staticmethod
-    def create_level_ii_pile(num_visible: int = 4, num_hidden: int = 24, random_seed: int | None = None) -> Pile:
+    def create_level_ii_pile(
+        num_visible: int = 4,
+        num_hidden: int = 24,
+        random_seed: int | None = None
+    ) -> Pile:
         """Create Level II pile with specified number of cards."""
         visible = [CardFactory.create_level_ii_card(
             i) for i in range(num_visible)]

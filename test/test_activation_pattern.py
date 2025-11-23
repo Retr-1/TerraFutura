@@ -1,6 +1,8 @@
-import pytest
 import json
 from typing import Any
+
+import pytest
+
 from src.activation_pattern import ActivationPattern
 from src.grid import Grid
 

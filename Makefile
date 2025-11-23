@@ -66,5 +66,25 @@ clean: ## Remove cache files and directories
 .PHONY: dev
 dev: clean typecheck test ## Full dev workflow: clean + typecheck + test
 
+##################################################################################
+# CI simulation - run exactly what GitHub Actions runs
+##################################################################################
+.PHONY: ci-mypy
+ci-mypy: ## Run mypy checks (matches GitHub Actions mypy job)
+	uv run mypy src --strict
+	# uv run mypy test --strict
+
+.PHONY: ci-lint
+ci-lint: ## Run pylint checks (matches GitHub Actions lint job)
+	uv run pylint src/
+	# uv run pylint test/
+
+.PHONY: ci-test
+ci-test: ## Run tests (matches GitHub Actions test job)
+	uv run pytest -v --color=yes
+
+.PHONY: ci
+ci: ci-mypy ci-lint ci-test ## Run all CI checks locally
+
 .PHONY: FORCE
 FORCE:

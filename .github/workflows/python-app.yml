@@ -28,8 +28,7 @@ jobs:
         pip install mypy
     - name: Run mypy
       run: |
-        mypy terra_futura --strict
-        mypy test --strict
+        mypy src --strict        
 
   lint:
 
@@ -47,8 +46,7 @@ jobs:
         pip install pylint
     - name: Run lint
       run: |
-        pylint terra_futura/
-        pylint test/
+        pylint --rcfile=.pylintrc src/        
 
   test:
 

@@ -45,7 +45,7 @@ class TestProcessAction:
 
         activated_count = [0]
 
-        def count_activation(card: Card) -> tuple[list[Resource], int]:
+        def count_activation(_card: Card) -> tuple[list[Resource], int]:
             activated_count[0] += 1
             return ([], 0)
 
@@ -61,7 +61,7 @@ class TestProcessAction:
         grid.set_card(GridPosition(0, 0), Card())
         grid.set_card(GridPosition(1, 0), card)
 
-        def produce_resources(c: Card) -> tuple[list[Resource], int]:
+        def produce_resources(_c: Card) -> tuple[list[Resource], int]:
             return ([Resource.YELLOW, Resource.RED], 0)
 
         process_action = ProcessAction(grid, produce_resources)
@@ -76,7 +76,7 @@ class TestProcessAction:
         card = Card(has_pollution_space=True)
         grid.set_card(GridPosition(0, 0), card)
 
-        def produce_pollution(c: Card) -> tuple[list[Resource], int]:
+        def produce_pollution(_c: Card) -> tuple[list[Resource], int]:
             return ([], 1)
 
         process_action = ProcessAction(grid, produce_pollution)
@@ -92,7 +92,7 @@ class TestProcessAction:
         card = Card(has_pollution_space=False)
         grid.set_card(GridPosition(0, 0), card)
 
-        def produce_pollution(c: Card) -> tuple[list[Resource], int]:
+        def produce_pollution(_c: Card) -> tuple[list[Resource], int]:
             return ([], 1)
 
         process_action = ProcessAction(grid, produce_pollution)
@@ -155,7 +155,7 @@ class TestProcessAction:
         card = Card()
         grid.set_card(GridPosition(0, 0), card)
 
-        def produce_many(c: Card) -> tuple[list[Resource], int]:
+        def produce_many(_c: Card) -> tuple[list[Resource], int]:
             return ([Resource.YELLOW, Resource.YELLOW, Resource.RED], 0)
 
         process_action = ProcessAction(grid, produce_many)

@@ -1,6 +1,8 @@
-import pytest
 import json
 from typing import Any
+
+import pytest
+
 from src.grid import Grid
 from src.card import Card
 from src.simple_types import GridPosition, Resource

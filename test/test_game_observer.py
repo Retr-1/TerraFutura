@@ -54,8 +54,8 @@ class TestGameObserver:
         player1_messages: list[str] = []
         player2_messages: list[str] = []
 
-        observer.register_observer(1, lambda msg: player1_messages.append(msg))
-        observer.register_observer(2, lambda msg: player2_messages.append(msg))
+        observer.register_observer(1, player1_messages.append)
+        observer.register_observer(2, player2_messages.append)
 
         observer.notify_all("broadcast message")
 
@@ -69,10 +69,10 @@ class TestGameObserver:
         messages1: list[str] = []
         messages2: list[str] = []
 
-        observer.register_observer(1, lambda msg: messages1.append(msg))
+        observer.register_observer(1, messages1.append)
         observer.notify(1, "first")
 
-        observer.register_observer(1, lambda msg: messages2.append(msg))
+        observer.register_observer(1, messages2.append)
         observer.notify(1, "second")
 
         assert len(messages1) == 1
@@ -84,7 +84,7 @@ class TestGameObserver:
         observer = GameObserver()
         messages: list[str] = []
 
-        observer.register_observer(1, lambda msg: messages.append(msg))
+        observer.register_observer(1, messages.append)
         observer.notify(1, "message 1")
         observer.notify(1, "message 2")
         observer.notify(1, "message 3")

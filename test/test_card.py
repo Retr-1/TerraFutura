@@ -1,6 +1,8 @@
-import pytest
 import json
 from typing import Any
+
+import pytest
+
 from src.card import Card
 from src.simple_types import Resource
 from src.effect import TransformationFixed, ArbitraryBasic
@@ -79,10 +81,10 @@ class TestCard:
         state_str = card.state()
         state: Any = json.loads(state_str)
 
-        assert state["has_pollution_space"] == True
-        assert state["pollution_in_space"] == True
-        assert state["pollution_in_center"] == False
-        assert state["is_active"] == True
+        assert state["has_pollution_space"] is True
+        assert state["pollution_in_space"] is True
+        assert state["pollution_in_center"] is False
+        assert state["is_active"] is True
         assert state["resources"]["YELLOW"] == 2
         assert state["resources"]["GOODS"] == 1
 
@@ -143,7 +145,8 @@ class TestCard:
     def test_state_includes_effect_information(self) -> None:
         upper = ArbitraryBasic()
         lower = TransformationFixed([Resource.YELLOW], [Resource.GOODS])
-        card = Card(has_pollution_space=True, upper_effect=upper, lower_effect=lower)
+        card = Card(has_pollution_space=True,
+                    upper_effect=upper, lower_effect=lower)
 
         state_str = card.state()
         state: Any = json.loads(state_str)

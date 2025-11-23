@@ -1,6 +1,6 @@
 import json
 from typing import Any
-from src.effect import Effect, TransformationFixed, ArbitraryBasic, EffectOr
+from src.effect import TransformationFixed, ArbitraryBasic, EffectOr
 from src.simple_types import Resource
 
 

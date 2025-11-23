@@ -25,6 +25,7 @@ class GameState(Enum):
 
 
 class Game(TerraFuturaInterface):
+    # pylint: disable=too-many-instance-attributes
     _state: GameState
     _current_player: int
     _num_players: int
@@ -40,6 +41,7 @@ class Game(TerraFuturaInterface):
     _players_selected_scoring: set[int]
     _selected_scoring_methods: dict[int, ScoringMethod]
 
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
     def __init__(
         self,
         num_players: int,
@@ -63,15 +65,15 @@ class Game(TerraFuturaInterface):
         self._players_selected_scoring = set()
         self._selected_scoring_methods = {}
 
-    def discard_last_card_from_deck(self, player_id: int, level: str) -> bool:
+    def discard_last_card_from_deck(self, player_id: int, deck: str) -> bool:
         if not self._validate_player_turn(player_id):
             return False
         if self._state != GameState.TAKE_CARD_NO_CARD_DISCARDED:
             return False
-        if level not in self._piles:
+        if deck not in self._piles:
             return False
 
-        pile = self._piles[level]
+        pile = self._piles[deck]
         if not pile.can_discard_oldest():
             return False
 
@@ -79,10 +81,16 @@ class Game(TerraFuturaInterface):
         self._state = GameState.TAKE_CARD_CARD_DISCARDED
         return True
 
-    def take_card(self, player_id: int, source: CardSource, position: GridPosition) -> bool:
+    def take_card(
+        self,
+        player_id: int,
+        source: CardSource,
+        destination: GridPosition
+    ) -> bool:
         if not self._validate_player_turn(player_id):
             return False
-        if self._state not in [GameState.TAKE_CARD_NO_CARD_DISCARDED, GameState.TAKE_CARD_CARD_DISCARDED]:
+        if self._state not in [GameState.TAKE_CARD_NO_CARD_DISCARDED,
+                               GameState.TAKE_CARD_CARD_DISCARDED]:
             return False
 
         # Map source to pile and index
@@ -96,16 +104,16 @@ class Game(TerraFuturaInterface):
 
         success = False
         if index is not None:
-            success = move_card.move_from_display(index, position)
+            success = move_card.move_from_display(index, destination)
         else:
-            success = move_card.move_from_deck(position)
+            success = move_card.move_from_deck(destination)
 
         if success:
             self._state = GameState.ACTIVATE_CARD
             return True
         return False
 
-    def activate_card(self, player_id: int, position: GridPosition) -> bool:
+    def activate_card(self, player_id: int, card: GridPosition) -> bool:
         if not self._validate_player_turn(player_id):
             return False
         if self._state != GameState.ACTIVATE_CARD:
@@ -114,12 +122,12 @@ class Game(TerraFuturaInterface):
         grid = self._grids[player_id]
 
         # Simple effect executor for now (no assistance)
-        def simple_executor(card: Any) -> tuple[list[Resource], int]:
+        def simple_executor(_unused: Any) -> tuple[list[Resource], int]:
             # Placeholder - would use card's effect
             return ([], 0)
 
         process_action = ProcessAction(grid, simple_executor)
-        if process_action.activate_position(position):
+        if process_action.activate_position(card):
             # Stay in ACTIVATE_CARD state (can activate multiple times)
             return True
         return False
@@ -149,7 +157,11 @@ class Game(TerraFuturaInterface):
         self._turn_number += 1
         return True
 
-    def register_activation_patterns(self, player_id: int, patterns: list[ActivationPattern]) -> None:
+    def register_activation_patterns(
+        self,
+        player_id: int,
+        patterns: list[ActivationPattern]
+    ) -> None:
         """Register activation patterns for a player (for testing/initialization)"""
         self._activation_patterns[player_id] = patterns
 
@@ -179,7 +191,7 @@ class Game(TerraFuturaInterface):
         positions = grid.get_pattern_positions(GridPosition(1, 1))
 
         # Activate cards at these positions
-        def simple_executor(card: Any) -> tuple[list[Resource], int]:
+        def simple_executor(_unused: Any) -> tuple[list[Resource], int]:
             # Placeholder - would use card's effect
             return ([], 0)
 

@@ -1,0 +1,454 @@
+erra Futura Source Code Implementation Explained
+
+  Overview
+
+  Important Note: Based on the conversation history, these files were already implemented before our recent pytest migration.
+  I'll explain how they work and the design decisions behind them based on the game rules and project requirements.
+
+  ---
+  1. simple_types.py - Foundation Types
+
+  Purpose: Defines basic value types used throughout the game.
+
+  Key Classes:
+
+  GridPosition
+
+  GridPosition(x, y)  # Immutable coordinate wrapper
+  Why implemented this way:
+  - Immutable: Uses properties to prevent accidental modification
+  - Hashable: Implements __hash__ so it can be used as dictionary keys
+  - Comparable: Implements __eq__ for position comparison
+  - Game Rule: 3×3 grid requires (x,y) coordinates in range [0-2]
+
+  Resource (Enum)
+
+  YELLOW, RED, GREEN      # Raw materials (1 VP each)
+  GOODS, FOOD, CONSTRUCTION  # Products (2 VP each)  
+  MONEY                   # Special (0 VP)
+  POLLUTION               # Penalty (-1 VP per card)
+  Why enum:
+  - Type-safe resource handling
+  - Prevents typos ("YELLW" won't compile)
+  - Easy serialization via .name
+
+  CardSource (Enum)
+
+  Maps UI selection to pile + index:
+  - DISPLAY_LEVEL_I_0 through DISPLAY_LEVEL_I_3 (visible cards)
+  - DECK_LEVEL_I, DECK_LEVEL_II (hidden deck)
+
+  Game Rule: Players choose from 4 visible cards OR draw from deck.
+
+  ---
+  2. terra_futura_interface.py - Abstract API Contract
+
+  Purpose: Defines the public API that the Game class must implement.
+
+  Why it exists:
+  - Interface Segregation Principle: Separates contract from implementation
+  - Assignment Requirement: "Add interfaces that separate classes that need to be separated"
+  - Testability: Allows mocking the Game for testing other components
+
+  Methods Map to Game Actions:
+  - take_card() → Player picks a card
+  - discard_last_card_from_deck() → Optional discard before taking
+  - activate_card() → Trigger card effects
+  - end_turn() → Finish current player's turn
+  - set_activation_pattern() → End-game pattern selection
+  - set_scoring() → Choose scoring method
+  - get_score() → Final score calculation
+
+  ---
+  3. card.py - Card State Management
+
+  Purpose: Manages resources and pollution on individual cards.
+
+  Key Design Decisions:
+
+  1. Resources Stored ON Cards
+  _resources: dict[Resource, int]  # {YELLOW: 2, GOODS: 1}
+  Game Rule: Resources produced by a card stay on that card, but can be spent from ANY card.
+
+  2. Pollution System
+  _has_pollution_space: bool      # Does card have space?
+  _pollution_in_space: bool       # Is space occupied?
+  _pollution_in_center: bool      # Is center polluted?
+  Game Rule Implementation:
+  - Card with pollution space: Can take 1 pollution safely (-1 VP)
+  - Second pollution OR card without space: Goes to center, deactivates card
+  - is_active() returns not self._pollution_in_center
+
+  3. Effect Delegation
+  _upper_effect: Effect | None  # Gain effect (top of card)
+  _lower_effect: Effect | None  # Exchange effect (bottom of card)
+  Why optional:
+  - Some cards have 0, 1, or 2 effects
+  - Card delegates validation to Effect objects via check_upper() and check_lower()
+
+  4. TYPE_CHECKING for Circular Imports
+  if TYPE_CHECKING:
+      from src.effect import Effect
+  Why: Card references Effect, Effect implementations reference Card → circular dependency
+  Solution: Import only for type checking, not at runtime
+
+  ---
+  4. effect.py - Composite Pattern for Card Effects
+
+  Purpose: Validates whether resource transformations are legal per card effects.
+
+  Base Class: Effect
+
+  def check_input(inputs, outputs, pollution) -> bool
+  def has_assistance() -> bool
+
+  Implementations:
+
+  1. TransformationFixed (Exchange Effects)
+  TransformationFixed([YELLOW, YELLOW], [GOODS], pollution=1)
+  # Accepts 2 YELLOW → produces 1 GOODS + 1 pollution
+  Game Rule: Cards show fixed transformations (2 yellow cubes → 1 goods cube)
+
+  Uses Counter comparison:
+  Counter([YELLOW, YELLOW]) == Counter([YELLOW, YELLOW])  # True
+  Counter([YELLOW, RED]) == Counter([RED, YELLOW])        # True (order doesn't matter)
+
+  2. ArbitraryBasic (Gain Effects)
+  # Produces ANY raw material or money
+  valid_outputs = [YELLOW, RED, GREEN, MONEY]
+  Game Rule: Some cards let you choose which raw material to gain.
+
+  3. EffectOr (Composite - Choice Between Effects)
+  EffectOr(upper=ArbitraryBasic(), lower=TransformationFixed(...))
+  # Card shows horizontal line = choose ONE effect
+  Composite Pattern: Can nest multiple levels
+  EffectOr(
+      upper=EffectOr(A, B),  # Choose A or B
+      lower=TransformationFixed(...)  # Or this fixed transformation
+  )
+
+  Why Composite Pattern:
+  - Game Rule: Cards with horizontal lines offer choices
+  - Design Pattern: Recursive structure for complex effects
+  - Assignment: "Composite resolving the card activation"
+
+  ---
+  5. grid.py - Player's 3×3 Territory
+
+  Purpose: Manages card placement and retrieval for each player.
+
+  Key Features:
+
+  1. Position Validation
+  def _can_place_at(position):
+      # Must be in bounds [0-2]
+      # Position must be empty
+      # Row can't have 3 cards already
+      # Column can't have 3 cards already
+  Game Rule: 3×3 grid = 9 cards total (9 turns per player).
+
+  2. Cross-Pattern Retrieval
+  get_row(y) → list[tuple[GridPosition, Card]]
+  get_column(x) → list[tuple[GridPosition, Card]]
+  Game Rule: When card placed, activate entire ROW + COLUMN (cross pattern).
+
+  3. Activation Check
+  def can_be_activated(position):
+      card = get_card(position)
+      return card is not None and card.is_active()
+  Game Rule: Polluted cards (center) can't be activated.
+
+  4. Storage as Dictionary
+  _cards: dict[GridPosition, Card]  # Sparse storage
+  Why dict, not 2D array:
+  - Grid fills gradually (not all 9 positions occupied immediately)
+  - Easy to check if position in self._cards
+  - Natural key-value mapping
+
+  ---
+  6. pile.py - Card Deck with Randomness Control
+
+  Purpose: Manages visible display cards and hidden deck.
+
+  Key Design:
+
+  1. Structure
+  _visible_cards: list[Card]  # 4 cards [0,1,2,3]
+  _hidden_cards: list[Card]   # Hidden deck
+  _discard: list[Card]        # Discarded cards
+  _random: random.Random      # Seeded RNG
+
+  Index Convention:
+  - Index 0 = newest card (closest to deck)
+  - Index 3 = oldest card (farthest from deck)
+
+  2. Controlled Randomness
+  _random = random.Random(random_seed)
+  Assignment Requirement: "You probably want to do something about Pile class to handle the randomness involved better"
+
+  Why:
+  - Deterministic tests via seed
+  - Reproducible game scenarios
+  - Testing: Pile(..., random_seed=42) always produces same shuffles
+
+  3. Refill Mechanism
+  def take_card(index):
+      card = _visible_cards[index]
+      _refill_at_index(index)  # Slide cards, draw new one
+      return card
+
+  4. Reshuffling
+  def _draw_hidden():
+      if len(_hidden_cards) == 0:
+          _hidden_cards = _discard.copy()
+          _discard = []
+          _random.shuffle(_hidden_cards)  # Uses seeded RNG!
+  Game Rule: When deck empty, reshuffle discard pile.
+
+  ---
+  7. move_card.py - Atomic Card Movement
+
+  Purpose: Atomically moves card from Pile → Grid.
+
+  Why Separate Class:
+
+  Assignment: "Class to perform a complex action. Be careful not to change things until you are sure that everything is ok."
+
+  Atomic Operation Pattern:
+  def move_from_display(index, position):
+      # 1. VALIDATE EVERYTHING FIRST
+      if not self._is_valid_index(index):
+          return False
+      if not self._grid_can_place_at(position):
+          return False
+
+      # 2. ONLY THEN MODIFY STATE
+      card = self._pile.take_card(index)
+      self._grid.set_card(position, card)
+      return True
+
+  Why this matters:
+  - Prevents partial state changes (card removed from pile but not added to grid)
+  - All-or-nothing operation
+  - Transaction-like behavior
+
+  ---
+  8. process_action.py - Cross-Pattern Activation
+
+  Purpose: Activates all cards in row + column when card placed.
+
+  Implementation:
+
+  def activate_position(position):
+      # Get intersection card
+      intersection_card = grid.get_card(position)
+
+      # Get all cards in row
+      row_cards = grid.get_row(position.y)
+
+      # Get all cards in column
+      col_cards = grid.get_column(position.x)
+
+      # Activate each (intersection counted once)
+      for pos, card in row_cards + col_cards:
+          if grid.can_be_activated(pos):
+              resources, pollution = effect_executor(card)
+              card.add_resource(...)
+              # Handle pollution...
+
+  Game Rule: Place card → activate entire cross (row + column).
+
+  Effect Executor Pattern:
+  - Takes lambda/function to execute card effect
+  - Allows testing without real effect system
+  - Currently placeholder: lambda card: ([], 0)
+
+  ---
+  9. select_reward.py - Assistance Reward Selection
+
+  Purpose: Manages reward selection when using assistance cards.
+
+  Design (Solitary Unit Tests Required):
+
+  Assignment: "Unit tests for SelectReward must be solitary."
+
+  def __init__(player_id, available_resources):
+      self._player_id = player_id
+      self._available = available_resources.copy()  # Defensive copy!
+      self._selected = False
+
+  Why defensive copy:
+  - Test requirement: test_available_resources_not_mutated
+  - Prevents external modification
+  - SelectReward owns its data
+
+  State Machine:
+  can_select(player) → True/False
+  select_reward(player, resource) → True/False
+  is_selected() → True/False
+  get_selected_resource() → Resource | None
+
+  Game Rule: When using assistance card, target player chooses reward from available options.
+
+  ---
+  10. activation_pattern.py - End-Game Pattern Selection
+
+  Purpose: Applies final activation pattern to grid.
+
+  ActivationPattern(interface, pattern: list[tuple[int,int]])
+  # pattern = [(0,0), (-1,1), (1,0), (0,1)]  # Relative offsets
+
+  Game Rule: At game end, select 1 of 2 patterns on scoring cards to activate 4 additional cards.
+
+  Interface Pattern:
+  - Takes InterfaceActivateGrid (interface segregation)
+  - Calls interface.set_activation_pattern(pattern) when selected
+  - Can only select once (assertion prevents double-selection)
+
+  ---
+  11. scoring_method.py - Final Score Calculation
+
+  Purpose: Calculates player's final score based on resources and pollution.
+
+  Scoring Rules:
+
+  def calculate_score():
+      score = 0
+
+      # 1. Complete sets (if defined)
+      if self._set_definition:
+          complete_sets = self._count_complete_sets()
+          score += complete_sets * 10
+          # Remove used resources from pool
+
+      # 2. Individual resource values
+      score += count(YELLOW, RED, GREEN) * 1    # Raw = 1 VP
+      score += count(GOODS, FOOD, CONSTR) * 2  # Product = 2 VP
+      # MONEY = 0 VP
+
+      # 3. Pollution penalty
+      polluted_cards = count(cards with any pollution)
+      score -= polluted_cards * 1
+
+      return score
+
+  Game Rules:
+  - Sets worth 10 VP (can score multiple times)
+  - Leftover resources scored individually
+  - Each polluted card = -1 VP (whether in space or center)
+  - Inactive cards: resources don't count
+
+  Why _used_resources tracking:
+  _used_resources: dict[Resource, int]
+  - When scoring sets, resources are "consumed"
+  - Track what's been used so it's not counted twice
+  - Example: 1 complete set + leftover resources
+
+  ---
+  12. game_observer.py - Observer Pattern
+
+  Purpose: Notifies players of game state changes.
+
+  class GameObserver:
+      _observers: dict[int, Observer]  # player_id → callback
+
+      def notify(player_id, state):
+          if player_id in _observers:
+              _observers[player_id].notify(state)
+
+      def notify_all(state):
+          for observer in _observers.values():
+              observer.notify(state)
+
+  Design Pattern: Observer pattern for loose coupling.
+
+  Use Case: GUI/network layer can register to receive game events without Game knowing about them.
+
+  ---
+  13. game.py - Central State Machine
+
+  Purpose: Orchestrates all game components and enforces state transitions.
+
+  State Machine:
+
+  TakeCardNoCardDiscarded
+    ↓ (optional: discard_last_card_from_deck)
+  TakeCardCardDiscarded
+    ↓ (take_card)
+  ActivateCard ⟲ (can activate multiple times)
+    ↓ (end_turn)
+  TakeCardNoCardDiscarded (next player)
+    ...
+    ↓ (all players finish 9 turns)
+  SelectActivationPattern
+    ↓
+  SelectScoringMethod
+    ↓
+  Finish
+
+  Key Responsibilities:
+
+  1. Turn Validation
+  def _validate_player_turn(player_id):
+      return player_id == self._current_player
+  Every action checks: correct player? correct state?
+
+  2. Player Rotation
+  def _next_player():
+      self._current_player = (current + 1) % num_players
+
+  3. Delegation
+  - Doesn't implement logic itself
+  - Creates and uses: MoveCard, ProcessAction, etc.
+  - Dependency injection: Receives Pile and GameObserver in constructor
+
+  4. Not Unit Tested
+  Assignment: "I believe that the code and the tests would be very similar, and if there was an error in the implementation, it
+  is very likely that the same error will be in unit tests. We may postpone testing this class to integration tests."
+
+  Why:
+  - State machine logic is complex
+  - Integration tests cover end-to-end scenarios better
+  - Unit tests would just repeat the implementation
+
+  ---
+  14. factories.py - Object Creation
+
+  Purpose: Creates cards, effects, and piles from data/JSON.
+
+  Factory Classes:
+
+  CardFactory:
+  create_card_from_dict(data)
+  create_card_from_json(json_str)
+  create_level_i_card(id)
+  create_level_ii_card(id)
+  create_starting_card()
+
+  EffectFactory:
+  create_effect_from_dict(data)  # Recursive for nested EffectOr
+
+  PileFactory:
+  create_level_i_pile() → 4 visible + 23 hidden
+  create_level_ii_pile() → 4 visible + 24 hidden
+
+  Why Factories:
+  - Factory Pattern: Centralized object creation
+  - Assignment: "I prepared a design template"
+  - Testability: Easy to create test cards
+  - Data-driven: Load real card definitions from JSON (future)
+
+  ---
+  Key Design Principles Applied:
+
+  1. Interface Segregation: TerraFuturaInterface, InterfaceActivateGrid
+  2. Composite Pattern: Effect system with EffectOr
+  3. Observer Pattern: GameObserver
+  4. State Machine: Game with GameState enum
+  5. Atomic Operations: MoveCard, ProcessAction validate before modifying
+  6. Dependency Injection: Game receives Pile, GameObserver in constructor
+  7. Defensive Copying: SelectReward, Pile copy lists to prevent external modification
+  8. Type Safety: Strict mypy compliance, no Any except JSON
+  9. Testability: Constructor injection, seeded randomness, interface separation
+
+  This architecture follows the assignment requirements while implementing the Terra Futura game rules accurately!
